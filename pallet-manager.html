@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Pallet</title>
+    <link rel="stylesheet" href="/styles.css?v=2">
+    <style>
+        .pallet-manager {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .nav-buttons {
+            margin-bottom: 18px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .nav-btn {
+            padding: 9px 18px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .nav-btn:hover {
+            background: var(--primary-dark);
+        }
+        .pallet-list {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--slate-200);
+        }
+        .pallet-item {
+            display: grid;
+            grid-template-columns: 2.2fr 1fr 1fr 1fr 1fr 160px;
+            gap: 12px;
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--slate-200);
+            align-items: center;
+        }
+        .pallet-item:last-child {
+            border-bottom: none;
+        }
+        .pallet-item.list-header {
+            font-weight: 700;
+            background: var(--slate-50);
+            border-radius: 8px;
+        }
+        .pallet-item input {
+            width: 100%;
+            padding: 7px 9px;
+            border: 1px solid var(--slate-300);
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+        .pallet-item.editing {
+            background: #fffbeb;
+        }
+        .btn-group {
+            display: flex;
+            gap: 6px;
+        }
+        .btn-edit, .btn-delete, .btn-save, .btn-cancel {
+            padding: 6px 11px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.84rem;
+            font-weight: 600;
+        }
+        .btn-edit { background: #0284c7; color: white; }
+        .btn-delete { background: #dc2626; color: white; }
+        .btn-save { background: #059669; color: white; }
+        .btn-cancel { background: #64748b; color: white; }
+        .add-pallet-form {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--slate-200);
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 2.2fr 1fr 1fr 1fr 1fr;
+            gap: 10px;
+            margin: 12px 0 14px;
+        }
+        .form-grid input {
+            padding: 9px 10px;
+            border: 1px solid var(--slate-300);
+            border-radius: 8px;
+            font-size: 0.92rem;
+        }
+        .btn-add {
+            padding: 10px 22px;
+            background: #059669;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+        .btn-add:hover {
+            background: #047857;
+        }
+        .status-banner {
+            display: none;
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+        .status-banner.success {
+            display: block;
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+        .status-banner.error {
+            display: block;
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+        @media (max-width: 900px) {
+            .form-grid, .pallet-item {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="pallet-manager">
+        <div class="header">
+            <div class="header-bar">
+                <div>
+                    <h5>⚙️ Quản lý Danh mục Pallet</h5>
+                    <div class="header-subtitle">Thêm, chỉnh sửa kích thước và tải trọng tối đa cho từng loại pallet</div>
+                </div>
+                <div class="header-actions">
+                    <a href="/" class="header-link">← Quay lại Mô phỏng</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-buttons">
+            <a href="/" class="nav-btn">← Quay lại Tính toán &amp; Mô phỏng</a>
+            <button class="nav-btn" onclick="location.reload()" style="background: #059669;">🔄 Tải lại</button>
+        </div>
+
+        <div id="statusBanner" class="status-banner"></div>
+
+        <div id="loadingMessage" style="display: none; padding: 16px; background: #fffbeb; border-radius: 10px; margin-bottom: 16px; text-align: center;">
+            <p>⏳ Đang tải dữ liệu pallet...</p>
+        </div>
+
+        <div id="errorMessage" style="display: none; padding: 16px; background: #fef2f2; border-radius: 10px; margin-bottom: 16px;">
+            <h4 style="color: #991b1b;">❌ Lỗi tải dữ liệu</h4>
+            <p id="errorText"></p>
+            <button onclick="loadPallets()" style="margin-top: 8px; padding: 8px 16px; background: #dc2626; color: white; border: none; border-radius: 6px; cursor: pointer;">Thử lại</button>
+        </div>
+
+        <div class="add-pallet-form">
+            <h3>➕ Thêm Pallet Mới</h3>
+            <div class="form-grid">
+                <input type="text" id="newName" placeholder="Tên pallet (VD: Pallet Nhựa 1200×1000)">
+                <input type="number" id="newLength" placeholder="Dài (mm)" min="1">
+                <input type="number" id="newWidth" placeholder="Rộng (mm)" min="1">
+                <input type="number" id="newHeight" placeholder="Cao đế (mm)" value="144" min="1">
+                <input type="number" id="newMaxWeight" placeholder="Tải trọng (kg)" min="1">
+            </div>
+            <button class="btn-add" onclick="addPallet()">Thêm Pallet</button>
+        </div>
+
+        <div class="pallet-list">
+            <h3 style="margin-bottom: 12px;">📋 Danh sách Pallet</h3>
+            <div class="pallet-item list-header">
+                <div>Tên</div>
+                <div>Dài (mm)</div>
+                <div>Rộng (mm)</div>
+                <div>Cao đế (mm)</div>
+                <div>Tải trọng (kg)</div>
+                <div>Thao tác</div>
+            </div>
+            <div id="palletList"></div>
+        </div>
+    </div>
+
+    <script>
+        let pallets = { standard_pallets: [], custom_pallets: [] };
+
+        function showBanner(message, type = 'success') {
+            const banner = document.getElementById('statusBanner');
+            banner.textContent = message;
+            banner.className = `status-banner ${type}`;
+            setTimeout(() => {
+                if (banner.textContent === message) {
+                    banner.className = 'status-banner';
+                }
+            }, 3500);
+        }
+
+        async function loadPallets() {
+            const loadingMsg = document.getElementById('loadingMessage');
+            const errorMsg = document.getElementById('errorMessage');
+            const errorText = document.getElementById('errorText');
+
+            loadingMsg.style.display = 'block';
+            errorMsg.style.display = 'none';
+
+            try {
+                const timestamp = Date.now();
+                const response = await fetch(`/data/pallet.json?t=${timestamp}`);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                pallets = await response.json();
+                if (!Array.isArray(pallets.standard_pallets) || !Array.isArray(pallets.custom_pallets)) {
+                    throw new Error('Invalid pallet data structure');
+                }
+
+                renderPallets();
+                loadingMsg.style.display = 'none';
+            } catch (error) {
+                loadingMsg.style.display = 'none';
+                errorMsg.style.display = 'block';
+                errorText.textContent = `Không thể tải dữ liệu: ${error.message}. Vui lòng kiểm tra server đang chạy và file data/pallet.json tồn tại.`;
+            }
+        }
+
+        function renderPallets() {
+            const container = document.getElementById('palletList');
+            container.innerHTML = '';
+
+            pallets.standard_pallets.forEach((pallet, index) => {
+                container.appendChild(createPalletItem(pallet, 'standard', index));
+            });
+            pallets.custom_pallets.forEach((pallet, index) => {
+                container.appendChild(createPalletItem(pallet, 'custom', index));
+            });
+        }
+
+        function createPalletItem(pallet, type, index) {
+            const div = document.createElement('div');
+            div.className = 'pallet-item';
+            div.id = `pallet-${type}-${index}`;
+
+            const nameDiv = document.createElement('div');
+            nameDiv.textContent = pallet.name;
+
+            const lenDiv = document.createElement('div');
+            lenDiv.textContent = pallet.length;
+
+            const widDiv = document.createElement('div');
+            widDiv.textContent = pallet.width;
+
+            const heiDiv = document.createElement('div');
+            heiDiv.textContent = pallet.height;
+
+            const wtDiv = document.createElement('div');
+            wtDiv.textContent = pallet.max_weight;
+
+            const btnGroup = document.createElement('div');
+            btnGroup.className = 'btn-group';
+
+            const editBtn = document.createElement('button');
+            editBtn.className = 'btn-edit';
+            editBtn.textContent = '✏️ Sửa';
+            editBtn.onclick = () => editPallet(type, index);
+            btnGroup.appendChild(editBtn);
+
+            if (type === 'custom') {
+                const delBtn = document.createElement('button');
+                delBtn.className = 'btn-delete';
+                delBtn.textContent = '🗑️ Xóa';
+                delBtn.onclick = () => deletePallet(index);
+                btnGroup.appendChild(delBtn);
+            }
+
+            div.append(nameDiv, lenDiv, widDiv, heiDiv, wtDiv, btnGroup);
+            return div;
+        }
+
+        function editPallet(type, index) {
+            const pallet = type === 'standard' ? pallets.standard_pallets[index] : pallets.custom_pallets[index];
+            const div = document.getElementById(`pallet-${type}-${index}`);
+            div.className = 'pallet-item editing';
+            div.innerHTML = '';
+
+            const nameInput = document.createElement('input');
+            nameInput.type = 'text';
+            nameInput.id = `edit-name-${type}-${index}`;
+            nameInput.value = pallet.name;
+
+            const lenInput = document.createElement('input');
+            lenInput.type = 'number';
+            lenInput.min = '1';
+            lenInput.id = `edit-length-${type}-${index}`;
+            lenInput.value = pallet.length;
+
+            const widInput = document.createElement('input');
+            widInput.type = 'number';
+            widInput.min = '1';
+            widInput.id = `edit-width-${type}-${index}`;
+            widInput.value = pallet.width;
+
+            const heiInput = document.createElement('input');
+            heiInput.type = 'number';
+            heiInput.min = '1';
+            heiInput.id = `edit-height-${type}-${index}`;
+            heiInput.value = pallet.height;
+
+            const wtInput = document.createElement('input');
+            wtInput.type = 'number';
+            wtInput.min = '1';
+            wtInput.id = `edit-weight-${type}-${index}`;
+            wtInput.value = pallet.max_weight;
+
+            const btnGroup = document.createElement('div');
+            btnGroup.className = 'btn-group';
+
+            const saveBtn = document.createElement('button');
+            saveBtn.className = 'btn-save';
+            saveBtn.textContent = '💾 Lưu';
+            saveBtn.onclick = () => savePallet(type, index);
+
+            const cancelBtn = document.createElement('button');
+            cancelBtn.className = 'btn-cancel';
+            cancelBtn.textContent = '❌ Hủy';
+            cancelBtn.onclick = () => renderPallets();
+
+            btnGroup.append(saveBtn, cancelBtn);
+            div.append(nameInput, lenInput, widInput, heiInput, wtInput, btnGroup);
+        }
+
+        function validatePalletInput(name, length, width, height, maxWeight) {
+            if (!name || !name.trim()) {
+                return 'Vui lòng nhập tên pallet!';
+            }
+            if (!(length > 0) || !(width > 0) || !(height > 0) || !(maxWeight > 0)) {
+                return 'Dài, Rộng, Cao đế và Tải trọng phải là số lớn hơn 0!';
+            }
+            return null;
+        }
+
+        async function savePallet(type, index) {
+            const name = document.getElementById(`edit-name-${type}-${index}`).value.trim();
+            const length = parseFloat(document.getElementById(`edit-length-${type}-${index}`).value);
+            const width = parseFloat(document.getElementById(`edit-width-${type}-${index}`).value);
+            const height = parseFloat(document.getElementById(`edit-height-${type}-${index}`).value);
+            const max_weight = parseFloat(document.getElementById(`edit-weight-${type}-${index}`).value);
+
+            const error = validatePalletInput(name, length, width, height, max_weight);
+            if (error) {
+                showBanner(error, 'error');
+                return;
+            }
+
+            const pallet = { name, length, width, height, max_weight };
+            if (type === 'standard') {
+                pallets.standard_pallets[index] = pallet;
+            } else {
+                pallets.custom_pallets[index] = pallet;
+            }
+
+            await savePalletsToServer();
+            renderPallets();
+        }
+
+        async function addPallet() {
+            const name = document.getElementById('newName').value.trim();
+            const length = parseFloat(document.getElementById('newLength').value);
+            const width = parseFloat(document.getElementById('newWidth').value);
+            const height = parseFloat(document.getElementById('newHeight').value);
+            const max_weight = parseFloat(document.getElementById('newMaxWeight').value);
+
+            const error = validatePalletInput(name, length, width, height, max_weight);
+            if (error) {
+                showBanner(error, 'error');
+                return;
+            }
+
+            const newPallet = { name, length, width, height, max_weight };
+            pallets.custom_pallets.push(newPallet);
+
+            await savePalletsToServer();
+
+            document.getElementById('newName').value = '';
+            document.getElementById('newLength').value = '';
+            document.getElementById('newWidth').value = '';
+            document.getElementById('newHeight').value = '144';
+            document.getElementById('newMaxWeight').value = '';
+
+            renderPallets();
+        }
+
+        async function deletePallet(index) {
+            if (!confirm('Bạn có chắc muốn xóa pallet này?')) return;
+            pallets.custom_pallets.splice(index, 1);
+            await savePalletsToServer();
+            renderPallets();
+        }
+
+        async function savePalletsToServer() {
+            try {
+                const response = await fetch('/api/save-pallets', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(pallets)
+                });
+                const result = await response.json();
+                if (!response.ok) {
+                    throw new Error(result.detail || 'Failed to save pallets');
+                }
+                showBanner('✅ Đã lưu danh sách pallet thành công!', 'success');
+            } catch (error) {
+                const dataStr = JSON.stringify(pallets, null, 2);
+                const dataBlob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(dataBlob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'pallet.json';
+                link.click();
+                URL.revokeObjectURL(url);
+                showBanner(`⚠️ Không thể lưu tự động (${error.message}). Đã tải xuống file pallet.json.`, 'error');
+            }
+        }
+
+        loadPallets();
+    </script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+{
+  "standard_pallets": [
+    {
+      "name": "Pallet Gỗ (1.0×1.0m)",
+      "length": 1000,
+      "width": 1000,
+      "height": 144,
+      "max_weight": 1500
+    },
+    {
+      "name": "Pallet Gỗ (1.0×1.2m)",
+      "length": 1200,
+      "width": 1000,
+      "height": 144,
+      "max_weight": 1500
+    },
+    {
+      "name": "Pallet Giấy cơ bản (0.8×1.2m) - Pallet cũ",
+      "length": 1200,
+      "width": 800,
+      "height": 144,
+      "max_weight": 1000
+    },
+    {
+      "name": "Pallet Giấy cơ bản (1.0×1.2m) - Ưu tiên xuất biển",
+      "length": 1200,
+      "width": 1000,
+      "height": 144,
+      "max_weight": 1000
+    },
+    {
+      "name": "Pallet Giấy cơ bản (1.0×1.0m)",
+      "length": 1000,
+      "width": 1000,
+      "height": 144,
+      "max_weight": 1000
+    },
+    {
+      "name": "Thường dùng (1.1×1.1m) - Xuất máy bay, hàng lẻ",
+      "length": 1100,
+      "width": 1100,
+      "height": 144,
+      "max_weight": 1500
+    },
+    {
+      "name": "Thường dùng (1.1×1.2m) - Ít lấy",
+      "length": 1200,
+      "width": 1100,
+      "height": 144,
+      "max_weight": 1500
+    },
+    {
+      "name": "Thường dùng (1.2×1.2m)",
+      "length": 1200,
+      "width": 1200,
+      "height": 144,
+      "max_weight": 1500
+    },
+    {
+      "name": "Thường dùng (0.8×1.1m) - Máy cũ, sàn đã đóng",
+      "length": 1100,
+      "width": 800,
+      "height": 144,
+      "max_weight": 1500
+    },
+    {
+      "name": "Thường dùng (1.15×1.15m) - Đặc lô hàng",
+      "length": 1150,
+      "width": 1150,
+      "height": 144,
+      "max_weight": 1500
+    }
+  ],
+  "custom_pallets": []
+}

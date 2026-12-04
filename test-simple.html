@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test OWL</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        .error { color: red; background: #fee; padding: 10px; margin: 10px 0; }
+        .success { color: green; background: #efe; padding: 10px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>Test OWL Loading</h1>
+    <div id="status">⏳ Đang kiểm tra...</div>
+    <div id="app"></div>
+    
+    <!-- OWL Framework -->
+    <script src="https://cdn.jsdelivr.net/npm/@odoo/owl@2.2.2/dist/owl.iife.js"></script>
+    
+    <script type="module">
+        const statusDiv = document.getElementById('status');
+        
+        // Check if OWL loaded
+        if (window.owl) {
+            statusDiv.innerHTML = '<div class="success">✅ OWL loaded successfully!</div>';
+            statusDiv.innerHTML += '<div>OWL version: ' + (window.owl.version || 'unknown') + '</div>';
+            
+            // Try to create a simple component
+            try {
+                const { Component, mount, xml, useState } = window.owl;
+                
+                class TestApp extends Component {
+                    static template = xml`
+                        <div>
+                            <h2>✅ OWL Component Works!</h2>
+                            <button t-on-click="onClick">Click me: <t t-esc="state.count"/></button>
+                        </div>
+                    `;
+                    
+                    setup() {
+                        this.state = useState({ count: 0 });
+                    }
+                    
+                    onClick() {
+                        this.state.count++;
+                    }
+                }
+                
+                mount(TestApp, document.getElementById('app'));
+                statusDiv.innerHTML += '<div class="success">✅ Component mounted!</div>';
+            } catch (e) {
+                statusDiv.innerHTML += '<div class="error">❌ Error mounting component: ' + e.message + '</div>';
+                console.error(e);
+            }
+        } else {
+            statusDiv.innerHTML = '<div class="error">❌ OWL not loaded!</div>';
+        }
+    </script>
+</body>
+</html>

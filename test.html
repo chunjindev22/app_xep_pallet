@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Calculate Pallets</title>
+</head>
+<body>
+    <h1>Test Calculate Pallets Function</h1>
+    
+    <button onclick="testFunction()">Test calculatePallets()</button>
+    <button onclick="checkFunction()">Check if function exists</button>
+    
+    <div id="result"></div>
+    
+    <script src="public/app.js"></script>
+    <script>
+        function testFunction() {
+            try {
+                if (typeof calculatePallets === 'function') {
+                    document.getElementById('result').innerHTML = '✅ Function exists, calling...';
+                    calculatePallets();
+                } else {
+                    document.getElementById('result').innerHTML = '❌ Function does not exist';
+                }
+            } catch (error) {
+                document.getElementById('result').innerHTML = '❌ Error: ' + error.message;
+            }
+        }
+        
+        function checkFunction() {
+            if (typeof window.calculatePallets === 'function') {
+                document.getElementById('result').innerHTML = '✅ window.calculatePallets exists';
+            } else if (typeof calculatePallets === 'function') {
+                document.getElementById('result').innerHTML = '✅ calculatePallets exists';
+            } else {
+                document.getElementById('result').innerHTML = '❌ Function not found';
+            }
+        }
+    </script>
+</body>
+</html>

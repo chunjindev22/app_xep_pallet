@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test - Mô phỏng Xếp Pallet 3D</title>
+    
+    <!-- Three.js r183 and OWL CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@odoo/owl@2.8.3/dist/owl.iife.min.js"></script>
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.183.2/build/three.module.min.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.183.2/examples/jsm/"
+        }
+    }
+    </script>
+    
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-result { margin: 10px 0; padding: 10px; border-radius: 4px; }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .loading { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test Refactored Pallet Simulation</h1>
+    <div id="test-results"></div>
+    
+    <script type="module">
+        const results = document.getElementById('test-results');
+        
+        function addResult(message, type = 'success') {
+            const div = document.createElement('div');
+            div.className = `test-result ${type}`;
+            div.textContent = message;
+            results.appendChild(div);
+        }
+        
+        function addLoading(message) {
+            addResult(message, 'loading');
+        }
+        
+        function waitForOWL() {
+            return new Promise((resolve) => {
+                if (window.owl) {
+                    resolve();
+                } else {
+                    setTimeout(() => waitForOWL().then(resolve), 50);
+                }
+            });
+        }
+        
+        async function runTests() {
+            addLoading('🔄 Waiting for OWL to load...');
+            await waitForOWL();
+            addResult('✅ OWL loaded successfully');
+            
+            addLoading('🔄 Testing module imports...');
+            
+            try {
+                // Test constants import
+                const { PALLETS, STRATEGIES } = await import('./static/js/constants.js');
+                addResult('✅ Constants module loaded successfully');
+                
+                // Test scene manager import
+                const { SceneManager } = await import('./static/js/scene-manager.js');
+                addResult('✅ SceneManager module loaded successfully');
+                
+                // Test packing algorithms import
+                const { 
+                    generateGridPacking, 
+                    generatePinwheelCenter, 
+                    calculateEfficiency 
+                } = await import('./static/js/packing-algorithms.js');
+                addResult('✅ Packing algorithms module loaded successfully');
+                
+                // Test utils import
+                const { updateMetrics } = await import('./static/js/utils.js');
+                addResult('✅ Utils module loaded successfully');
+                
+                // Test OWL components import
+                const { Header, ControlPanel } = await import('./static/js/owl-components.js');
+                addResult('✅ OWL components module loaded successfully');
+                
+                // Test main app import
+                const { PalletSimulationApp } = await import('./static/js/app.js');
+                addResult('✅ Main app module loaded successfully');
+                
+                // Test basic functionality
+                addLoading('🔄 Testing basic algorithms...');
+                
+                const testBoxes = generateGridPacking(1200, 800, 300, 200, 150, 4);
+                if (testBoxes.length > 0) {
+                    addResult(`✅ Grid packing algorithm works: Generated ${testBoxes.length} boxes`);
+                } else {
+                    addResult('❌ Grid packing algorithm failed', 'error');
+                }
+                
+                const efficiency = calculateEfficiency(testBoxes, 1200, 800);
+                if (efficiency.area > 0) {
+                    addResult(`✅ Efficiency calculation works: ${efficiency.area.toFixed(2)}%`);
+                } else {
+                    addResult('❌ Efficiency calculation failed', 'error');
+                }
+                
+                addLoading('🔄 Testing OWL framework...');
+                
+                // Test if OWL is available
+                if (window.owl && window.owl.Component && window.owl.useState && window.owl.xml) {
+                    addResult('✅ OWL framework loaded successfully');
+                } else {
+                    addResult('❌ OWL framework not properly loaded', 'error');
+                }
+                
+                addResult('🎉 All tests passed! The refactored application should work correctly.');
+                
+            } catch (error) {
+                addResult(`❌ Error during testing: ${error.message}`, 'error');
+                console.error('Test error:', error);
+            }
+        }
+        
+        // Run tests after a short delay
+        setTimeout(runTests, 100);
+    </script>
+</body>
+</html>

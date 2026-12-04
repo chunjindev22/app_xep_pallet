@@ -1,0 +1,10 @@
+{
+  "saved_simulations": [],
+  "recent_boxes": [
+    {"name": "Thùng carton nhỏ", "length": 300, "width": 200, "height": 150, "weight": 2},
+    {"name": "Thùng carton vừa", "length": 400, "width": 300, "height": 200, "weight": 5},
+    {"name": "Thùng carton lớn", "length": 500, "width": 400, "height": 300, "weight": 10},
+    {"name": "Hộp hàng điện tử", "length": 350, "width": 250, "height": 180, "weight": 3},
+    {"name": "Thùng thực phẩm", "length": 450, "width": 350, "height": 250, "weight": 8}
+  ]
+}
